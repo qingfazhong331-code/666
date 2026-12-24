@@ -1,0 +1,29 @@
+```lua
+-- u can trip people lol
+-- ive seen people do this before but thanks miojo for showing me this 😭
+local TargetName = "user"
+
+local char = game:GetService("Players").LocalPlayer.Character
+local Root = char.HumanoidRootPart
+local ogCF = Root.CFrame
+local TargetPart = game:GetService("Players")[TargetName].Character.HumanoidRootPart
+local start = os.clock()
+while task.wait() do
+    if os.clock() - start >= 0.15 then break end
+    sethiddenproperty(Root, "PhysicsRepRootRef", InstanceHandle.new(TargetPart))
+    Root.CFrame = TargetPart.CFrame * CFrame.new(0, 1, 0) * CFrame.Angles(math.rad(-30), math.rad(0), 0)
+    TargetPart.AssemblyLinearVelocity, TargetPart.AssemblyAngularVelocity = Vector3.zero, Vector3.zero
+    Root.AssemblyLinearVelocity, Root.AssemblyAngularVelocity = Vector3.zero, Vector3.zero
+end
+Root.AssemblyLinearVelocity, Root.AssemblyAngularVelocity = Vector3.zero, Vector3.zero
+Root.CFrame = ogCF
+
+-- this part is uhh if u wanna carry someone after u trip them
+task.wait(1)
+while task.wait() do
+    sethiddenproperty(Root, "PhysicsRepRootRef", InstanceHandle.new(TargetPart))
+    Root.CFrame = TargetPart.CFrame * CFrame.new(0, 0, 0.8) * CFrame.Angles(math.rad(-90), math.rad(90), 0)
+    TargetPart.AssemblyLinearVelocity, TargetPart.AssemblyAngularVelocity = Vector3.zero, Vector3.zero
+    Root.AssemblyLinearVelocity, Root.AssemblyAngularVelocity = Vector3.zero, Vector3.zero
+end
+```
