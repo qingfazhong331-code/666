@@ -1,0 +1,1138 @@
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local TextChatService = game:GetService("TextChatService")
+local Lighting = game:GetService("Lighting")
+local StarterGui = game:GetService("StarterGui")
+
+local LocalPlayer = Players.LocalPlayer
+local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
+
+if PlayerGui:FindFirstChild("CyberUI") then PlayerGui.CyberUI:Destroy() end
+if PlayerGui:FindFirstChild("CyberUI_Modal") then PlayerGui.CyberUI_Modal:Destroy() end
+if PlayerGui:FindFirstChild("CyberUI_Float") then PlayerGui.CyberUI_Float:Destroy() end
+local oldBlur = Lighting:FindFirstChild("CyberUI_Blur")
+if oldBlur then oldBlur:Destroy() end
+
+local C = {
+Accent  = Color3.fromRGB(61, 252, 129),
+Accent2 = Color3.fromRGB(148, 248, 187),
+Accent3 = Color3.fromRGB(24, 200, 120),
+Danger  = Color3.fromRGB(226, 79, 94),
+Bg      = Color3.fromRGB(7, 13, 10),
+Panel   = Color3.fromRGB(14, 23, 18),
+Card    = Color3.fromRGB(20, 33, 25),
+Line    = Color3.fromRGB(41, 62, 49),
+Text    = Color3.fromRGB(242, 254, 246),
+Dim     = Color3.fromRGB(145, 180, 157),
+TabIdle = Color3.fromRGB(170, 208, 183),
+BtnText = Color3.fromRGB(245, 255, 249),
+}
+
+local CHAT_DELAY = 1
+local BLUR_SIZE = 14
+
+local SCRIPTS = {
+{ Name = "FE1 · Star Glitcher V4", Url = "https://scriptblox.com/raw/UP-Just-a-baseplate-Original-Star-Glitcher-V4-Converted-By-ToraWa-Noya-237814" },
+{ Name = "Lighting Cannon",        Url = "https://scriptblox.com/raw/Universal-Script-lighting-cannon-fe-works-on-just-a-baseplate-233532" },
+{ Name = "表情包 · Noya Dancez",    Url = "https://scriptblox.com/raw/UP-Just-a-baseplate-FE-R6-Noya-Dancez-or-A-GAME-ONLY-238357" },
+{ Name = "Dog",                    Url = "https://scriptblox.com/raw/UP-Just-a-baseplate.-fe-dog-71941" },
+{ Name = "星星旋转器",              Url = "https://raw.githubusercontent.com/MANASMCPE/FeLastStarGlitcherOpenSource/refs/heads/main/FeLasTStarLeakeDByMonK.lua.txt" },
+{ Name = "罪恶之龙",                Url = "https://scriptblox.com/raw/Universal-Script-Sin-Dragon-bug-fixed-by-me-217552" },
+{ Name = "Pumpkin Glitcher",       Url = "https://scriptblox.com/raw/UP-Just-a-baseplate.-pumpkin-glitcher-by-harkinan-133517" },
+{ Name = "星星破坏者---24hour",       Url = "https://scriptblox.com/raw/Universal-Script-Star-glitcher-by-Black-Hat-63129",
+Gh = "-gh 14157137406 95290698984301 84451219120140 72292903231768 108186273151388 139904067056008 10971858125 5316479641 5316549755 5699795428 5316539421 126461620175785 4504231783 215718515 215718515",
+GhGap = 3, PdGap = 3, NetGap = 3, Net = true },
+{ Name = "星星破坏者---Noctalia", Url = "https://raw.githubusercontent.com/NoctaliaLua/SG-Horizons/refs/heads/main/Loader.luau" },
+{ Name = "FurryGun",               Url = "https://raw.githubusercontent.com/NoctaliaLua/FurryGun/refs/heads/main/Loader" },
+{ Name = "星星破坏者 V2",           Url = "https://scriptblox.com/raw/Universal-Script-Sword-glitcher-hat-reanimation-201231" },
+{ Name = "不朽之主",                Url = "https://scriptblox.com/raw/UP-Just-a-baseplate-FE-MONK-LORD-1" },
+{ Name = "访客666",                 Url = "https://pastebin.com/raw/7NSLTF00", Picker = "Visitor" },
+{ Name = "巨人",                   Url = "",
+Gh = "-gh 107852478332182 118799338103138 121360936156823 132416515427938 80628080423002 101379144205559 125747082775861",
+Gh2 = "-gh 117311153426168 116940095199813 4504231783 5316479641",
+GhGap = 3, PdGap = 3, NetGap = 3, Net = true },
+{ Name = "Axirian Glitcher V1",     Url = "https://raw.githubusercontent.com/Jskfhggjxu/My-Script/refs/heads/main/Anarchy.txt.lua",
+Gh = "-gh 95290698984301 84451219120140 72292903231768 108186273151388 139904067056008 88598547187996",
+Gh2 = "-gh 5316479641 5316539421 5268602207 5316549755 132006952641112 102523984905681",
+GhGap = 3, PdGap = 3, NetGap = 3 },
+{ Name = "蝗虫",          Url = "https://raw.githubusercontent.com/qingfazhong331-code/666/refs/heads/main/locust",
+Gh = "-gh 70669494900153 89011214394076 79723296413410 74841586768030 17606680159 18625377030 18626055142 71673828053110 80591929991021 70632845035672 93026552673125",
+Sh = "-sh", GhGap = 3, PdGap = 3, NetGap = 3, PostDelay = 3, Picker = "Locust" },
+{ Name = "Brimstone---24Hour",      Url = "https://scriptblox.com/raw/Universal-Script-Brimstone-by-White-Hat-224500",
+Gh = "-gh 4504231783 119927239686827 95290698984301 108186273151388 139904067056008 72292903231768 84451219120140 97384593942126 127678809228249",
+GhGap = 3, PdGap = 3, NetGap = 3, Net = true },
+{ Name = "反派本色",                Url = "https://raw.githubusercontent.com/Jskfhggjxu/My-Script/refs/heads/main/The-Villain-Loader" },
+{ Name = "asterazuke glitcher",     Url = "https://raw.githubusercontent.com/Jskfhggjxu/My-Script/refs/heads/main/asterazuke%20glitcher.lua" },
+{ Name = "Jason",                   Url = "https://raw.githubusercontent.com/Jskfhggjxu/My-Script/refs/heads/main/Fe%20Forsaken%20Jason%20-%20Limb%20Reanimation%20v2.lua" },
+{ Name = "Revenge Claws v3",        Url = "https://raw.githubusercontent.com/Jskfhggjxu/My-Script/refs/heads/main/Fe_Revenge_Claws_v3_release.lua" },
+{ Name = "giant",                   Url = "https://rawscripts.net/raw/UP-Just-a-baseplate.-fe-giant-72033" },
+{ Name = "ServerHacker-X",          Url = "https://raw.githubusercontent.com/Jskfhggjxu/My-Script/refs/heads/main/ServerHacker-X.lua" },
+{ Name = "SCP-096",                 Url = "https://scriptblox.com/raw/UP-Just-a-baseplate.-SCP-096-UNPATCHED-BY-OLDHACFARD-122563" },
+{ Name = "FE Hacklord 1x1x1x1---24Hour", Picker = "Hacklord" },
+}
+
+local GENESIS = {
+{ Name = "minigun", Url = "https://raw.githubusercontent.com/GenesisFE/Genesis/main/Obfuscations/Minigun",
+Gh = "-gh 13058395763 108186273151388 72292903231768 139904067056008 95290698984301 84451219120140 4504231783 17174236857",
+GhGap = 3, PdGap = 3, NetGap = 3, Net = true },
+{ Name = "ban hammer", Url = "https://raw.githubusercontent.com/GenesisFE/Genesis/main/Obfuscations/Ban%20Hammer",
+Gh = "-gh 13629725868 108186273151388 72292903231768 139904067056008 95290698984301 84451219120140 15427288323",
+GhGap = 3, PdGap = 3, NetGap = 3, Net = true },
+{ Name = "cop", Url = "https://raw.githubusercontent.com/GenesisFE/Genesis/main/Obfuscations/Good%20Cop%20Bad%20Cop",
+Gh = "-gh 13629725868 108186273151388 72292903231768 139904067056008 95290698984301 84451219120140 17803697207 12830357042 4504231783",
+GhGap = 3, PdGap = 3, NetGap = 3, Net = true },
+{ Name = "motorcycle", Url = "https://raw.githubusercontent.com/GenesisFE/Genesis/main/Obfuscations/Motorcycle",
+Gh = "-gh 13629725868 108186273151388 72292903231768 139904067056008 95290698984301 84451219120140 4504231783 191101707 14526397042 11960745728",
+GhGap = 3, PdGap = 3, NetGap = 3, Net = true },
+{ Name = "Neko", Url = "https://raw.githubusercontent.com/GenesisFE/Genesis/main/Obfuscations/Neko",
+Gh = "-gh 10928777338 11159410305 11263254795 13779879140 12344591101 12344545199 14157139555",
+GhGap = 3, PdGap = 3, NetGap = 3, Net = true },
+{ Name = "sin dragon", Url = "https://raw.githubusercontent.com/GenesisFE/Genesis/main/Obfuscations/Sin%20Dragon",
+Gh = "-gh 14116038196 17387616772 17401151565 14255528083 14255556501 14255554762 90960046381276 102599402682100 111793953309477 117186631495734 132770514241770 113048125789248 4504231783",
+GhGap = 3, PdGap = 3, NetGap = 3, Net = true },
+{ Name = "goner beta", Url = "https://raw.githubusercontent.com/GenesisFE/Genesis/main/Obfuscations/Goner",
+Gh = "-gh 14768678294 106249329428811 131385506535381 17401151565 17771175724 17772174303 17822722698 17822749561 17770317484 131385506535381 85392395166623",
+GhGap = 3, PdGap = 3, NetGap = 3, Net = true },
+{ Name = "gale fighter", Url = "https://raw.githubusercontent.com/GenesisFE/Genesis/main/Obfuscations/Gale%20Fighter",
+Gh = "-gh 13058395763 108186273151388 72292903231768 139904067056008 95290698984301 84451219120140 11297708",
+GhGap = 3, PdGap = 3, NetGap = 3, Net = true },
+}
+
+local HatVersions = {
+{ Name = "原版", Url = "https://scriptblox.com/raw/UP-Just-a-baseplate.-Rig-Of-John-Shenanigans-For-Star-Glitcher-230710" },
+{ Name = "FE",   Url = "https://scriptblox.com/raw/Universal-Script-Axirian-Glitcher-Hats-FE-241459" },
+{ Name = "V1",   Url = "https://pastebin.com/raw/3w8KeDBi" },
+{ Name = "V2",   Url = "https://pastebin.com/raw/Qv6wiVNd" },
+}
+
+local HacklordVersions = {
+{ Name = "Noob",
+Gh = "-gh 14157137406 95290698984301 84451219120140 72292903231768 108186273151388 139904067056008 126461620175785 4504231783 10971858125 5316479641",
+Url = "https://scriptblox.com/raw/Universal-Script-1x1x1x1-lord-by-White-Hat-71150",
+GhGap = 3, PdGap = 3, NetGap = 3 },
+{ Name = "1x1x1x1",
+Gh = "-gh 88886554182275 120111604252410 90788603154080 104601744330910 110693960146571 84452359312672 138934488961238 80365078934811",
+Gh2 = "-gh 117010913043596 121290673270759 18806029251 10971843040 75847829270060 126281471279100 98099894849025",
+Url = "https://scriptblox.com/raw/Universal-Script-1x1x1x1-lord-by-White-Hat-71150",
+GhGap = 4, PdGap = 4, NetGap = 4 },
+}
+
+local AntiHatVersions = {
+{ Name = "第一种 · 82548",  Url = "https://scriptblox.com/raw/Universal-Script-Anti-Hat-Fall-82548" },
+{ Name = "第二种 · 82624",  Url = "https://scriptblox.com/raw/Universal-Script-Anti-hat-fall-82624" },
+{ Name = "第三种 · 111513", Url = "https://scriptblox.com/raw/Universal-Script-Anti-hat-fall-for-hats-script-111513" },
+}
+
+local VISITOR_URL = "https://pastebin.com/raw/7NSLTF00"
+local VisitorVersions = {
+{ Name = "巨人", Url = VISITOR_URL,
+Gh = "-gh 107852478332182 118799338103138 121360936156823 132416515427938 80628080423002 101379144205559",
+GhGap = 3, PdGap = 3, NetGap = 3 },
+{ Name = "鸡",   Url = VISITOR_URL,
+Gh = "-gh 129509647730094 129509647730094 96975863462747 77417341221146 126300206583219 104403299028011 90325765171852 94012696508268 135862393213409 103593215359340",
+GhGap = 3, PdGap = 3, NetGap = 3 },
+}
+
+-- ===== 蝗虫 · 自选 Rig 数据（单选）=====
+local LOCUST_RIGS = {
+{ Name = "原版",   Gh = "-gh 70669494900153 89011214394076 79723296413410 74841586768030 17606680159 18625377030 18626055142 71673828053110 80591929991021 70632845035672 93026552673125" },
+{ Name = "方块人", Gh = "-gh 17345400184 133938637594452 83029206362960 124009600027922 101752414446659 134526170816479 81436341888550 131621331292880 112529972549780" },
+}
+local LOCUST_URL = "https://raw.githubusercontent.com/qingfazhong331-code/666/refs/heads/main/locust"
+
+local function mk(cls, props, parent)
+local o = Instance.new(cls)
+for k, v in pairs(props or {}) do o[k] = v end
+if parent then o.Parent = parent end
+return o
+end
+
+local function corner(p, r) return mk("UICorner", {CornerRadius = UDim.new(0, r or 8)}, p) end
+local function circle(p) return mk("UICorner", {CornerRadius = UDim.new(1, 0)}, p) end
+local function stroke(p, c, t, trans)
+return mk("UIStroke", {Color = c or C.Line, Thickness = t or 1, Transparency = trans or 0}, p)
+end
+local function grad(p, c1, c2, rot)
+return mk("UIGradient", {Color = ColorSequence.new(c1, c2), Rotation = rot or 0}, p)
+end
+local function pad(p, t, b, l, r)
+return mk("UIPadding", {
+PaddingTop = UDim.new(0,t or 0), PaddingBottom = UDim.new(0,b or 0),
+PaddingLeft = UDim.new(0,l or 0), PaddingRight = UDim.new(0,r or 0),
+}, p)
+end
+local function greenGradientStroke(strokeObj, rot)
+return mk("UIGradient", {
+Color = ColorSequence.new({
+ColorSequenceKeypoint.new(0, C.Accent3),
+ColorSequenceKeypoint.new(0.333, C.Accent),
+ColorSequenceKeypoint.new(0.667, C.Accent2),
+ColorSequenceKeypoint.new(1, C.Accent3),
+}),
+Rotation = rot or 56,
+}, strokeObj)
+end
+
+local function addPressEffect(btn, normalSize, pressedSize, info)
+info = info or TweenInfo.new(0.045, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+local pressing = false
+local function restore()
+if not pressing then return end
+pressing = false
+TweenService:Create(btn, info, {Size = normalSize}):Play()
+end
+btn.MouseButton1Down:Connect(function()
+pressing = true
+TweenService:Create(btn, info, {Size = pressedSize}):Play()
+end)
+btn.MouseButton1Up:Connect(restore)
+btn.MouseLeave:Connect(restore)
+btn.MouseButton1Click:Connect(restore)
+end
+
+local function sendChat(msg)
+local tc = TextChatService:FindFirstChild("TextChannels")
+local g = tc and tc:FindFirstChild("RBXGeneral")
+if g then g:SendAsync(msg); return end
+pcall(function()
+game:GetService("ReplicatedStorage"):WaitForChild("DefaultChatSystemChatEvents")
+:WaitForChild("SayMessageRequest"):FireServer(msg, "All")
+end)
+end
+
+local FloatGui = mk("ScreenGui", { Name="CyberUI_Float", ResetOnSpawn=false, ZIndexBehavior=Enum.ZIndexBehavior.Sibling, IgnoreGuiInset=true, DisplayOrder=591 }, PlayerGui)
+local uiOpen = true
+local CAP_W, CAP_H = 90, 37
+local FLOAT_ICON = "rbxassetid://98988734036737"
+
+local Float = mk("TextButton", {
+Name="FloatBtn", Size=UDim2.new(0,CAP_W,0,CAP_H),
+AnchorPoint=Vector2.new(0.508,0), Position=UDim2.new(0.510,0,0,10),
+BackgroundColor3=C.Panel, BackgroundTransparency=0.096,
+Text="", AutoButtonColor=false, BorderSizePixel=0,
+ClipsDescendants=true, ZIndex=601, Parent=FloatGui,
+})
+corner(Float, CAP_H/2)
+local floatStroke = stroke(Float, C.Accent, 1.5, 0.243)
+greenGradientStroke(floatStroke, 82)
+
+local icon = mk("ImageLabel", {
+Size=UDim2.new(0,24,0,24), Position=UDim2.new(0,8,0.5,-12),
+BackgroundTransparency=1, Image=FLOAT_ICON, ImageColor3=Color3.new(1,1,1),
+ImageTransparency=0, ScaleType=Enum.ScaleType.Crop, ZIndex=602, Parent=Float,
+})
+corner(icon, 12)
+
+local spinConn
+spinConn = RunService.RenderStepped:Connect(function(dt)
+if icon and icon.Parent then
+icon.Rotation = (icon.Rotation + dt * 20) % 360
+else
+if spinConn then spinConn:Disconnect() end
+end
+end)
+
+local divider = mk("Frame", {
+Size=UDim2.new(0,1,0,16), Position=UDim2.new(0,41,0.5,-8),
+BackgroundColor3=Color3.new(1,1,1), BackgroundTransparency=0.55,
+BorderSizePixel=0, ZIndex=603, Parent=Float,
+})
+
+local label = mk("TextLabel", {
+Size=UDim2.new(1,-46,0,16),
+Position=UDim2.new(0,46,0.5,-8),
+BackgroundTransparency=1, Text="菜单", TextColor3=C.Accent, TextSize=13,
+Font=Enum.Font.GothamSemibold,
+TextXAlignment=Enum.TextXAlignment.Left,
+TextYAlignment=Enum.TextYAlignment.Center,
+TextTransparency=0, ZIndex=604, Parent=Float,
+})
+
+local function setIcon(open)
+icon.ImageTransparency = open and 0 or 0.251
+label.Text = open and "菜单" or "展开"
+end
+setIcon(true)
+
+Float.MouseEnter:Connect(function()
+TweenService:Create(Float, TweenInfo.new(0.041), {BackgroundColor3=Color3.fromRGB(22,35,28)}):Play()
+TweenService:Create(floatStroke, TweenInfo.new(0.044), {Transparency=0.196}):Play()
+end)
+Float.MouseLeave:Connect(function()
+TweenService:Create(Float, TweenInfo.new(0.043), {BackgroundColor3=C.Panel}):Play()
+TweenService:Create(floatStroke, TweenInfo.new(0.042), {Transparency=0.247}):Play()
+end)
+addPressEffect(Float, UDim2.new(0,CAP_W,0,CAP_H), UDim2.new(0,CAP_W-8,0,CAP_H-5))
+
+task.wait()
+
+local SG = mk("ScreenGui", { Name="CyberUI", ResetOnSpawn=false, ZIndexBehavior=Enum.ZIndexBehavior.Sibling, IgnoreGuiInset=true }, PlayerGui)
+local ModalGui = mk("ScreenGui", { Name="CyberUI_Modal", ResetOnSpawn=false, ZIndexBehavior=Enum.ZIndexBehavior.Sibling, IgnoreGuiInset=true, DisplayOrder=621 }, PlayerGui)
+local UiBlur = mk("BlurEffect", {Name="CyberUI_Blur", Size=0, Enabled=false}, Lighting)
+_G.__CYBER_READY = true
+
+-- ===== 欢迎通知（UI 开始挂载时弹出）=====
+local function welcomeNotify()
+local ok = pcall(function()
+StarterGui:SetCore("SendNotification", {
+Title = "感谢使用Hub",
+Text  = "这是由Themomps使用AI制作的FE合集…",
+Icon  = FLOAT_ICON,
+Duration = 5,
+})
+end)
+if not ok then
+task.delay(0.5, function()
+pcall(function()
+StarterGui:SetCore("SendNotification", {
+Title = "感谢使用Hub",
+Text  = "这是由Themomps使用AI制作的FE合集…",
+Icon  = FLOAT_ICON,
+Duration = 5,
+})
+end)
+end)
+end
+end
+welcomeNotify()
+
+local Overlay = mk("TextButton", {
+Name="ModalOverlay", Size=UDim2.new(1,0,1,0),
+BackgroundColor3=Color3.new(0,0,0), BackgroundTransparency=0.519,
+Text="", AutoButtonColor=false, BorderSizePixel=0, Visible=false, Active=true,
+ZIndex=3010, Parent=ModalGui,
+})
+
+local function setModal(on)
+Overlay.Visible = on
+UiBlur.Enabled = on
+if on then
+TweenService:Create(UiBlur, TweenInfo.new(0.177), {Size=BLUR_SIZE}):Play()
+else
+TweenService:Create(UiBlur, TweenInfo.new(0.192), {Size=0}):Play()
+task.delay(0.334, function()
+if UiBlur and UiBlur.Parent then UiBlur.Enabled = false end
+end)
+end
+end
+
+local function confirmDialog(title, desc, onConfirm)
+setModal(true)
+local box = mk("Frame", {
+Size=UDim2.new(0,232,0,124), AnchorPoint=Vector2.new(0.503,0.497),
+Position=UDim2.new(0.504,0,0.491,0), BackgroundColor3=C.Panel,
+BorderSizePixel=0, ZIndex=3510, Parent=ModalGui,
+})
+corner(box, 12)
+local bs = stroke(box, C.Accent, 1.5, 0.077)
+greenGradientStroke(bs, 69)
+
+mk("TextLabel", { Size=UDim2.new(1,-22,0,19), Position=UDim2.new(0,11,0,11),
+BackgroundTransparency=1, Text=title, TextColor3=C.Accent, TextSize=11,
+Font=Enum.Font.GothamBlack, TextXAlignment=Enum.TextXAlignment.Left, ZIndex=3720, Parent=box })
+
+mk("TextLabel", { Size=UDim2.new(1,-22,0,45), Position=UDim2.new(0,11,0,34),
+BackgroundTransparency=1, Text=desc, TextColor3=C.Dim, TextSize=9,
+Font=Enum.Font.Code, TextWrapped=true, TextXAlignment=Enum.TextXAlignment.Left,
+ZIndex=3740, Parent=box })
+
+local function close() box:Destroy(); setModal(false) end
+
+local cancel = mk("TextButton", { Size=UDim2.new(0,98,0,26), Position=UDim2.new(0,11,1,-36),
+BackgroundColor3=C.Card, Text="取消", TextColor3=C.BtnText, TextSize=10,
+Font=Enum.Font.GothamMedium, BorderSizePixel=0, AutoButtonColor=false, ZIndex=3760, Parent=box })
+corner(cancel, 7); stroke(cancel, C.Line, 1)
+cancel.MouseEnter:Connect(function()
+TweenService:Create(cancel, TweenInfo.new(0.070), {BackgroundColor3=Color3.fromRGB(28,48,36)}):Play()
+end)
+cancel.MouseLeave:Connect(function()
+TweenService:Create(cancel, TweenInfo.new(0.072), {BackgroundColor3=C.Card}):Play()
+end)
+addPressEffect(cancel, UDim2.new(0,98,0,26), UDim2.new(0,92,0,24))
+cancel.MouseButton1Click:Connect(close)
+
+local ok = mk("TextButton", { Size=UDim2.new(0,105,0,26), Position=UDim2.new(1,-115,1,-39),
+BackgroundColor3=C.Danger, Text="确定", TextColor3=Color3.new(1,1,1), TextSize=10,
+Font=Enum.Font.GothamBold, BorderSizePixel=0, AutoButtonColor=false, ZIndex=3780, Parent=box })
+corner(ok, 7); stroke(ok, C.Danger, 1, 0.389)
+ok.MouseEnter:Connect(function()
+TweenService:Create(ok, TweenInfo.new(0.074), {BackgroundColor3=Color3.fromRGB(236,96,110)}):Play()
+end)
+ok.MouseLeave:Connect(function()
+TweenService:Create(ok, TweenInfo.new(0.076), {BackgroundColor3=C.Danger}):Play()
+end)
+addPressEffect(ok, UDim2.new(0,105,0,26), UDim2.new(0,99,0,24))
+ok.MouseButton1Click:Connect(function() close(); if onConfirm then pcall(onConfirm) end end)
+end
+
+local W, H = 370, 326
+local Main = mk("Frame", {
+Size=UDim2.new(0,W,0,H), AnchorPoint=Vector2.new(0.498,0.503),
+Position=UDim2.new(0.505,0,0.492,0), BackgroundColor3=C.Bg,
+BorderSizePixel=0, ClipsDescendants=true, ZIndex=391, Parent=SG,
+})
+corner(Main, 12)
+
+local glowOuter = stroke(Main, C.Accent, 2, 0.298)
+greenGradientStroke(glowOuter, 58)
+local glowInner = mk("UIStroke", {Color=C.Accent2, Thickness=1, Transparency=0.451}, Main)
+greenGradientStroke(glowInner, 71)
+
+local dragging, dragStart, startPos
+Main.InputBegan:Connect(function(i)
+if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then
+dragging = true; dragStart = i.Position; startPos = Main.Position
+end
+end)
+Main.InputChanged:Connect(function(i)
+if dragging and (i.UserInputType == Enum.UserInputType.MouseMovement or i.UserInputType == Enum.UserInputType.Touch) then
+local d = i.Position - dragStart
+Main.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset+d.X, startPos.Y.Scale, startPos.Y.Offset+d.Y)
+end
+end)
+Main.InputEnded:Connect(function(i)
+if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then dragging = false end
+end)
+
+local Top = mk("Frame", {
+Size=UDim2.new(1,0,0,37), BackgroundColor3=C.Panel,
+BackgroundTransparency=0.055, BorderSizePixel=0, ZIndex=441, Parent=Main,
+})
+corner(Top, 12)
+mk("Frame", {Size=UDim2.new(1,0,0,10), Position=UDim2.new(0,0,1,-10),
+BackgroundColor3=C.Panel, BackgroundTransparency=0.053, BorderSizePixel=0, ZIndex=443, Parent=Top})
+
+local accentBar = mk("Frame", {Size=UDim2.new(0,2,0,14), Position=UDim2.new(0,10,0.5,-7),
+BackgroundColor3=C.Accent, BorderSizePixel=0, ZIndex=447, Parent=Top})
+corner(accentBar, 1); grad(accentBar, C.Accent3, C.Accent2, 87)
+
+mk("TextLabel", { Size=UDim2.new(1,-44,0,14), Position=UDim2.new(0,20,0,5),
+BackgroundTransparency=1, Text="这只是一个底板", TextColor3=C.Text, TextSize=11,
+Font=Enum.Font.GothamBlack, TextXAlignment=Enum.TextXAlignment.Left, ZIndex=451, Parent=Top })
+mk("TextLabel", { Size=UDim2.new(1,-35,0,10), Position=UDim2.new(0,20,0,20),
+BackgroundTransparency=1, Text="// JUST A BASEPLATE", TextColor3=C.Accent, TextSize=7,
+Font=Enum.Font.Code, TextXAlignment=Enum.TextXAlignment.Left, ZIndex=453, Parent=Top })
+
+local CloseBtn = mk("TextButton", {
+Size=UDim2.new(0,19,0,19), Position=UDim2.new(1,-24,0,9),
+BackgroundColor3=C.Danger, Text="×", TextColor3=Color3.new(1,1,1),
+TextSize=13, Font=Enum.Font.GothamBold, BorderSizePixel=0,
+AutoButtonColor=false, ZIndex=445, Parent=Top,
+})
+corner(CloseBtn, 6); stroke(CloseBtn, C.Danger, 1, 0.365)
+CloseBtn.MouseEnter:Connect(function()
+TweenService:Create(CloseBtn, TweenInfo.new(0.068), {BackgroundColor3=Color3.fromRGB(244,98,113)}):Play()
+end)
+CloseBtn.MouseLeave:Connect(function()
+TweenService:Create(CloseBtn, TweenInfo.new(0.069), {BackgroundColor3=C.Danger}):Play()
+end)
+addPressEffect(CloseBtn, UDim2.new(0,19,0,19), UDim2.new(0,16,0,16))
+CloseBtn.MouseButton1Click:Connect(function()
+confirmDialog("退出脚本", "你确定要退出脚本吗？", function()
+if UiBlur then UiBlur:Destroy() end
+SG:Destroy(); ModalGui:Destroy(); FloatGui:Destroy()
+end)
+end)
+
+local Side = mk("Frame", {
+Size=UDim2.new(0,83,1,-46), Position=UDim2.new(0,7,0,39),
+BackgroundColor3=C.Panel, BackgroundTransparency=0.149,
+BorderSizePixel=0, ZIndex=411, Parent=Main,
+})
+corner(Side, 10)
+mk("UIListLayout", {Padding=UDim.new(0,3), HorizontalAlignment=Enum.HorizontalAlignment.Center,
+VerticalAlignment=Enum.VerticalAlignment.Top, Parent=Side})
+pad(Side, 6, 0, 5, 5)
+
+local Content = mk("Frame", {
+Size=UDim2.new(1,-97,1,-45), Position=UDim2.new(0,96,0,39),
+BackgroundTransparency=1, ZIndex=412, Parent=Main,
+})
+
+local Tabs = {}
+local function switchTab(name)
+for n, t in pairs(Tabs) do
+local active = (n == name)
+t.Page.Visible = active
+t.Btn.BackgroundTransparency = active and 0 or 1
+t.Btn.TextColor3 = active and Color3.new(1,1,1) or C.TabIdle
+t.Ind.Visible = active
+if t.Stroke then
+t.Stroke.Color = active and C.Accent2 or C.Line
+t.Stroke.Transparency = active and 0.302 or 0.635
+end
+end
+end
+
+local function createTab(name)
+local wrap = mk("Frame", {Size=UDim2.new(1,0,0,23), BackgroundTransparency=1, ZIndex=413, Parent=Side})
+local btn = mk("TextButton", {
+Size=UDim2.new(1,0,1,0), BackgroundColor3=C.Accent,
+BackgroundTransparency=1, Text=name, TextColor3=C.TabIdle,
+TextSize=10, Font=Enum.Font.GothamSemibold,
+BorderSizePixel=0, AutoButtonColor=false, ZIndex=414, Parent=wrap,
+})
+corner(btn, 7)
+local tabStroke = stroke(btn, C.Line, 1, 0.624)
+local ind = mk("Frame", {Size=UDim2.new(0,2,0,10), Position=UDim2.new(0,-3,0.5,-5),
+BackgroundColor3=C.Accent, BorderSizePixel=0, Visible=false, ZIndex=415, Parent=wrap})
+corner(ind, 1)
+local page = mk("ScrollingFrame", {
+Size=UDim2.new(1,0,1,0), BackgroundTransparency=1,
+ScrollBarThickness=2, ScrollBarImageColor3=C.Accent,
+CanvasSize=UDim2.new(0,0,0,0), AutomaticCanvasSize=Enum.AutomaticSize.Y,
+Visible=false, ZIndex=416, Parent=Content,
+})
+mk("UIListLayout", {Padding=UDim.new(0,4), HorizontalAlignment=Enum.HorizontalAlignment.Left,
+SortOrder=Enum.SortOrder.LayoutOrder, Parent=page})
+pad(page, 1, 6, 1, 5)
+Tabs[name] = {Btn=btn, Page=page, Ind=ind, Stroke=tabStroke}
+btn.MouseEnter:Connect(function()
+if Tabs[name].Btn.TextColor3 ~= Color3.new(1,1,1) then
+TweenService:Create(btn, TweenInfo.new(0.058), {TextColor3=C.Accent2}):Play()
+end
+end)
+btn.MouseLeave:Connect(function()
+if Tabs[name].Btn.TextColor3 ~= Color3.new(1,1,1) then
+TweenService:Create(btn, TweenInfo.new(0.059), {TextColor3=C.TabIdle}):Play()
+end
+end)
+addPressEffect(btn, UDim2.new(1,0,1,0), UDim2.new(1,-4,1,-2))
+btn.MouseButton1Click:Connect(function() switchTab(name) end)
+return page
+end
+
+local function sectionLabel(parent, text)
+local row = mk("Frame", {Size=UDim2.new(1,0,0,13), BackgroundTransparency=1, Parent=parent})
+local bar = mk("Frame", {Size=UDim2.new(0,2,0,8), Position=UDim2.new(0,0,0.5,-4),
+BackgroundColor3=C.Accent, BorderSizePixel=0, Parent=row})
+corner(bar, 1)
+mk("TextLabel", {Size=UDim2.new(1,-9,1,0), Position=UDim2.new(0,7,0,0),
+BackgroundTransparency=1, Text=string.upper(text), TextColor3=C.Accent,
+TextSize=7, Font=Enum.Font.Code, TextXAlignment=Enum.TextXAlignment.Left, Parent=row})
+end
+
+local function makeButton(parent, name, callback)
+local b = mk("TextButton", {
+Size=UDim2.new(1,0,0,23), BackgroundColor3=C.Card, BackgroundTransparency=0,
+Text=name, TextColor3=C.BtnText, TextSize=10, Font=Enum.Font.GothamMedium,
+BorderSizePixel=0, AutoButtonColor=false, TextXAlignment=Enum.TextXAlignment.Left, Parent=parent,
+})
+corner(b, 7)
+local st = stroke(b, C.Line, 1)
+mk("UIPadding", {PaddingLeft=UDim.new(0,8)}, b)
+b.MouseEnter:Connect(function()
+TweenService:Create(b, TweenInfo.new(0.048), {BackgroundColor3=Color3.fromRGB(27,47,35)}):Play()
+TweenService:Create(st, TweenInfo.new(0.046), {Color=C.Accent, Transparency=0.267}):Play()
+end)
+b.MouseLeave:Connect(function()
+TweenService:Create(b, TweenInfo.new(0.049), {BackgroundColor3=C.Card}):Play()
+TweenService:Create(st, TweenInfo.new(0.047), {Color=C.Line, Transparency=0}):Play()
+end)
+addPressEffect(b, UDim2.new(1,0,0,23), UDim2.new(1,-5,0,20))
+b.MouseButton1Click:Connect(function()
+if callback then pcall(callback) end
+end)
+return b
+end
+
+local function makeLabel(parent, text)
+mk("TextLabel", {Size=UDim2.new(1,0,0,14), BackgroundTransparency=1,
+Text=text, TextColor3=C.Dim, TextSize=8, Font=Enum.Font.Code,
+TextWrapped=true, TextXAlignment=Enum.TextXAlignment.Left, Parent=parent})
+end
+
+local function openVersionPicker(title, versions, withPdNet)
+setModal(true)
+local modal = mk("Frame", {
+Size=UDim2.new(0,219,0,222), AnchorPoint=Vector2.new(0.502,0.496),
+Position=UDim2.new(0.503,0,0.493,0), BackgroundColor3=C.Panel,
+BorderSizePixel=0, ZIndex=3470, Parent=ModalGui,
+})
+corner(modal, 12)
+local ms = stroke(modal, C.Accent, 1.5, 0.073)
+greenGradientStroke(ms, 67)
+
+mk("TextLabel", { Size=UDim2.new(1,-35,0,22), Position=UDim2.new(0,10,0,6),
+BackgroundTransparency=1, Text=title, TextColor3=C.Text, TextSize=10,
+Font=Enum.Font.GothamBold, TextXAlignment=Enum.TextXAlignment.Left, ZIndex=3500, Parent=modal })
+
+local cls = mk("TextButton", { Size=UDim2.new(0,17,0,17), Position=UDim2.new(1,-24,0,7),
+BackgroundColor3=C.Danger, Text="×", TextColor3=Color3.new(1,1,1), TextSize=11,
+Font=Enum.Font.GothamBold, BorderSizePixel=0, AutoButtonColor=false, ZIndex=3510, Parent=modal })
+corner(cls, 6); stroke(cls, C.Danger, 1, 0.371)
+cls.MouseEnter:Connect(function()
+TweenService:Create(cls, TweenInfo.new(0.038), {BackgroundColor3=Color3.fromRGB(242,95,110)}):Play()
+end)
+cls.MouseLeave:Connect(function()
+TweenService:Create(cls, TweenInfo.new(0.039), {BackgroundColor3=C.Danger}):Play()
+end)
+addPressEffect(cls, UDim2.new(0,17,0,17), UDim2.new(0,14,0,14))
+cls.MouseButton1Click:Connect(function() modal:Destroy(); setModal(false) end)
+
+local list = mk("ScrollingFrame", { Size=UDim2.new(1,-16,1,-42), Position=UDim2.new(0,8,0,32),
+BackgroundTransparency=1, ScrollBarThickness=2, ScrollBarImageColor3=C.Accent,
+CanvasSize=UDim2.new(0,0,0,0), AutomaticCanvasSize=Enum.AutomaticSize.Y,
+ZIndex=3520, Parent=modal })
+mk("UIListLayout", {Padding=UDim.new(0,4), SortOrder=Enum.SortOrder.LayoutOrder, Parent=list})
+
+for _, v in ipairs(versions) do
+makeButton(list, v.Name, function()
+modal:Destroy(); setModal(false)
+task.spawn(function()
+if v.Gh then
+sendChat(v.Gh); task.wait(v.GhGap or 3)
+if v.Gh2 then sendChat(v.Gh2); task.wait(v.GhGap or 3) end
+if withPdNet then
+sendChat("-pd"); task.wait(v.PdGap or 3)
+sendChat("-net"); task.wait(v.NetGap or 3)
+end
+end
+if v.Url and v.Url ~= "" then
+pcall(function() loadstring(game:HttpGet(v.Url, true))() end)
+end
+end)
+end)
+end
+end
+local p1 = createTab("脚本")
+sectionLabel(p1, "FE Scripts · 点击执行")
+
+makeButton(p1, "选择帽子 ▸", function()
+openVersionPicker("选择帽子版本", HatVersions, false)
+end)
+
+for _, s in ipairs(SCRIPTS) do
+makeButton(p1, s.Name, function()
+if s.Picker == "Hacklord" then
+openVersionPicker("FE Hacklord · 选择帽子", HacklordVersions, true)
+return
+end
+if s.Picker == "Visitor" then
+openVersionPicker("访客666 · 选择方案", VisitorVersions, true)
+return
+end
+if s.Picker == "Locust" then
+openLocustRigPicker()
+return
+end
+task.spawn(function()
+if s.Gh then
+sendChat(s.Gh); task.wait(s.GhGap or CHAT_DELAY)
+if s.Sh then sendChat(s.Sh); task.wait(s.NetGap or CHAT_DELAY) end
+if s.Gh2 then sendChat(s.Gh2); task.wait(CHAT_DELAY) end
+sendChat("-pd"); task.wait(s.PdGap or CHAT_DELAY)
+if s.Net then sendChat("-net"); task.wait(s.NetGap or CHAT_DELAY) end
+task.wait(s.PostDelay or CHAT_DELAY)
+end
+if s.Url and s.Url ~= "" then
+pcall(function() loadstring(game:HttpGet(s.Url, true))() end)
+end
+end)
+end)
+end
+
+-- ===== 蝗虫 · 自选 Rig 面板（单选 · 点一下即执行）=====
+function openLocustRigPicker()
+setModal(true)
+local modal = mk("Frame", {
+Size=UDim2.new(0,219,0,152), AnchorPoint=Vector2.new(0.501,0.494),
+Position=UDim2.new(0.503,0,0.493,0), BackgroundColor3=C.Panel,
+BorderSizePixel=0, ZIndex=3460, Parent=ModalGui,
+})
+corner(modal, 12)
+local ms = stroke(modal, C.Accent, 1.5, 0.078)
+greenGradientStroke(ms, 64)
+
+mk("TextLabel", { Size=UDim2.new(1,-35,0,22), Position=UDim2.new(0,10,0,6),
+BackgroundTransparency=1, Text="蝗虫 · 选择 Rig", TextColor3=C.Text, TextSize=10,
+Font=Enum.Font.GothamBold, TextXAlignment=Enum.TextXAlignment.Left, ZIndex=3490, Parent=modal })
+
+local cls = mk("TextButton", { Size=UDim2.new(0,17,0,17), Position=UDim2.new(1,-24,0,7),
+BackgroundColor3=C.Danger, Text="×", TextColor3=Color3.new(1,1,1), TextSize=11,
+Font=Enum.Font.GothamBold, BorderSizePixel=0, AutoButtonColor=false, ZIndex=3500, Parent=modal })
+corner(cls, 6); stroke(cls, C.Danger, 1, 0.369)
+cls.MouseEnter:Connect(function()
+TweenService:Create(cls, TweenInfo.new(0.037), {BackgroundColor3=Color3.fromRGB(242,95,110)}):Play()
+end)
+cls.MouseLeave:Connect(function()
+TweenService:Create(cls, TweenInfo.new(0.040), {BackgroundColor3=C.Danger}):Play()
+end)
+addPressEffect(cls, UDim2.new(0,17,0,17), UDim2.new(0,14,0,14))
+cls.MouseButton1Click:Connect(function() modal:Destroy(); setModal(false) end)
+
+local list = mk("ScrollingFrame", { Size=UDim2.new(1,-16,1,-42), Position=UDim2.new(0,8,0,32),
+BackgroundTransparency=1, ScrollBarThickness=2, ScrollBarImageColor3=C.Accent,
+CanvasSize=UDim2.new(0,0,0,0), AutomaticCanvasSize=Enum.AutomaticSize.Y,
+ZIndex=3510, Parent=modal })
+mk("UIListLayout", {Padding=UDim.new(0,4), SortOrder=Enum.SortOrder.LayoutOrder, Parent=list})
+
+for _, rig in ipairs(LOCUST_RIGS) do
+makeButton(list, rig.Name, function()
+modal:Destroy(); setModal(false)
+task.spawn(function()
+sendChat(rig.Gh); task.wait(3)
+sendChat("-pd"); task.wait(3)
+sendChat("-net"); task.wait(3)
+if LOCUST_URL ~= "" then
+pcall(function() loadstring(game:HttpGet(LOCUST_URL, true))() end)
+end
+end)
+end)
+end
+end
+
+local p2 = createTab("创世纪FE")
+sectionLabel(p2, "Genesis FE · gh → pd → net → 执行")
+
+for _, s in ipairs(GENESIS) do
+makeButton(p2, s.Name, function()
+if string.lower(s.Name) == "sin dragon" then
+if _G.__OpenSinDragPanel then _G.__OpenSinDragPanel() end
+return
+end
+task.spawn(function()
+if s.Gh then
+sendChat(s.Gh); task.wait(s.GhGap or CHAT_DELAY)
+sendChat("-pd"); task.wait(s.PdGap or CHAT_DELAY)
+if s.Net then sendChat("-net"); task.wait(s.NetGap or CHAT_DELAY) end
+end
+if s.Url and s.Url ~= "" then
+pcall(function() loadstring(game:HttpGet(s.Url, true))() end)
+end
+end)
+end)
+end
+
+local p3 = createTab("服务器")
+sectionLabel(p3, "Server / Utility")
+makeLabel(p3, "// 服务器与全局工具")
+
+makeButton(p3, "防帽子掉落", function()
+openVersionPicker("防帽子掉落 · 选择版本", AntiHatVersions, false)
+end)
+
+makeButton(p3, "重置人物", function()
+task.spawn(function()
+local char = LocalPlayer.Character
+if char then
+local hum = char:FindFirstChildOfClass("Humanoid")
+if hum then hum.Health = 0 end
+if char:FindFirstChildOfClass("Humanoid") == nil then
+pcall(function() char:BreakJoints() end)
+end
+end
+task.wait(0.6)
+pcall(function() LocalPlayer.CharacterAppearanceLoaded:Wait() end)
+end)
+end)
+
+makeButton(p3, "强制退出服务器", function()
+pcall(function() game:Shutdown() end)
+pcall(function() LocalPlayer:Kick("已退出服务器") end)
+end)
+
+local p4 = createTab("Uhhhhh")
+sectionLabel(p4, "Uhhhhhh Reanimate")
+makeLabel(p4, "// Made by Steve")
+
+makeButton(p4, "Uhhhhhhhhh", function()
+task.spawn(function()
+pcall(function()
+loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-Uhhhhhh-Reanimate-Made-by-Steve-89900"))()
+end)
+end)
+end)
+
+local p5 = createTab("Patchma made")
+sectionLabel(p5, "Patchma · made by Myworld")
+makeLabel(p5, "// 点击执行脚本，点卡片展开命令")
+
+makeButton(p5, "Patchma made by Myworld", function()
+task.spawn(function()
+pcall(function()
+loadstring(game:HttpGet("https://raw.githubusercontent.com/teedity/RiverStuff/refs/heads/main/NewestRiverwarePatchma.lua"))()
+end)
+end)
+end)
+
+local PATCHMA_CMDS = {
+{ Name = "lord malakor di vespera", Cmd = "-gh 92642536009690 101472134166562 121928594553199 117199702053888 89271047901308 14157139555, 100814687400936 120149163354939 15636863441 4504231783" },
+{ Name = "mega", Cmd = "-gh 92642536009690 101472134166562 121928594553199 117199702053888 89271047901308 14157139555 5355492641" },
+{ Name = "danger driller", Cmd = "-gh 92642536009690 101472134166562 121928594553199 117199702053888 89271047901308 14157139555 4416812356 4504231783" },
+}
+
+for _, item in ipairs(PATCHMA_CMDS) do
+local card = mk("Frame", { Size = UDim2.new(1, 0, 0, 30), BackgroundColor3 = C.Card,
+BorderSizePixel = 0, ClipsDescendants = true, Parent = p5 })
+corner(card, 7); stroke(card, C.Line, 1)
+
+local head = mk("TextButton", { Size = UDim2.new(1, 0, 0, 30), BackgroundColor3 = C.Card,
+Text = "", AutoButtonColor = false, BorderSizePixel = 0, Parent = card })
+corner(head, 7)
+mk("TextLabel", { Size = UDim2.new(1, -34, 0, 11), Position = UDim2.new(0, 8, 0, 6),
+BackgroundTransparency = 1, Text = item.Name, TextColor3 = C.Accent, TextSize = 8,
+Font = Enum.Font.GothamSemibold, TextXAlignment = Enum.TextXAlignment.Left, Parent = head })
+local arrow = mk("TextLabel", { Size = UDim2.new(0, 14, 0, 11), Position = UDim2.new(1, -20, 0, 6),
+BackgroundTransparency = 1, Text = "▾", TextColor3 = C.Dim, TextSize = 8,
+Font = Enum.Font.GothamBold, TextXAlignment = Enum.TextXAlignment.Center, Parent = head })
+
+local body = mk("Frame", { Size = UDim2.new(1, 0, 0, 66), Position = UDim2.new(0, 0, 0, 30),
+BackgroundTransparency = 1, Visible = false, Parent = card })
+
+local cmdBox = mk("TextBox", { Size = UDim2.new(1, -14, 0, 34), Position = UDim2.new(0, 7, 0, 2),
+BackgroundColor3 = C.Panel, Text = item.Cmd, TextColor3 = C.Accent2, TextSize = 6,
+Font = Enum.Font.Code, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left,
+TextYAlignment = Enum.TextYAlignment.Top, ClearTextOnFocus = false, Parent = body })
+corner(cmdBox, 6); stroke(cmdBox, C.Line, 1)
+
+-- 复制 / 发送：固定像素尺寸，水平居中
+local BTN_W, BTN_H, BTN_Y, GAP = 88, 20, 40, 8
+local totalW = BTN_W * 2 + GAP
+local leftX = -(totalW / 2)
+
+local cp = mk("TextButton", { Size = UDim2.new(0, BTN_W, 0, BTN_H),
+Position = UDim2.new(0.5, leftX, 0, BTN_Y),
+BackgroundColor3 = C.Accent3, Text = "复制", TextColor3 = Color3.new(1,1,1), TextSize = 8,
+Font = Enum.Font.GothamBold, BorderSizePixel = 0, AutoButtonColor = false, Parent = body })
+corner(cp, 6); stroke(cp, C.Accent3, 1, 0.345)
+cp.MouseEnter:Connect(function()
+TweenService:Create(cp, TweenInfo.new(0.050), {BackgroundColor3 = Color3.fromRGB(34, 214, 130)}):Play()
+end)
+cp.MouseLeave:Connect(function()
+TweenService:Create(cp, TweenInfo.new(0.052), {BackgroundColor3 = C.Accent3}):Play()
+end)
+cp.MouseButton1Click:Connect(function()
+pcall(function() setclipboard(item.Cmd) end)
+cp.Text = "已复制"
+task.delay(1.2, function() if cp.Parent then cp.Text = "复制" end end)
+end)
+
+local sd = mk("TextButton", { Size = UDim2.new(0, BTN_W, 0, BTN_H),
+Position = UDim2.new(0.5, leftX + BTN_W + GAP, 0, BTN_Y),
+BackgroundColor3 = C.Accent, Text = "发送", TextColor3 = Color3.new(1,1,1), TextSize = 8,
+Font = Enum.Font.GothamBold, BorderSizePixel = 0, AutoButtonColor = false, Parent = body })
+corner(sd, 6); stroke(sd, C.Accent, 1, 0.306)
+sd.MouseEnter:Connect(function()
+TweenService:Create(sd, TweenInfo.new(0.050), {BackgroundColor3 = Color3.fromRGB(78, 250, 145)}):Play()
+end)
+sd.MouseLeave:Connect(function()
+TweenService:Create(sd, TweenInfo.new(0.052), {BackgroundColor3 = C.Accent}):Play()
+end)
+sd.MouseButton1Click:Connect(function()
+task.spawn(function()
+sendChat(item.Cmd); task.wait(3)
+sendChat("-pd"); task.wait(3)
+sendChat("-net")
+end)
+end)
+
+local opened = false
+head.MouseButton1Click:Connect(function()
+opened = not opened
+body.Visible = opened
+arrow.Text = opened and "▴" or "▾"
+TweenService:Create(card, TweenInfo.new(0.088), {Size = UDim2.new(1, 0, 0, opened and 85 or 30)}):Play()
+end)
+end
+
+-- ===== 设置标签页 =====
+local p6 = createTab("设置")
+sectionLabel(p6, "Settings · UI 设置")
+makeLabel(p6, "// 修改后立即生效")
+
+local delayRow = mk("Frame", { Size = UDim2.new(1,0,0,23), BackgroundColor3 = C.Card,
+BorderSizePixel = 0, Parent = p6 })
+corner(delayRow, 7); stroke(delayRow, C.Line, 1)
+mk("TextLabel", { Size = UDim2.new(1,-90,1,0), Position = UDim2.new(0,8,0,0),
+BackgroundTransparency = 1, Text = "聊天间隔 (秒)", TextColor3 = C.BtnText, TextSize = 9,
+Font = Enum.Font.GothamMedium, TextXAlignment = Enum.TextXAlignment.Left, Parent = delayRow })
+local delayBox = mk("TextBox", { Size = UDim2.new(0,52,0,17), Position = UDim2.new(1,-60,0.5,-8),
+BackgroundColor3 = C.Panel, Text = tostring(CHAT_DELAY), TextColor3 = C.Accent2, TextSize = 9,
+Font = Enum.Font.Code, ClearTextOnFocus = false, Parent = delayRow })
+corner(delayBox, 6); stroke(delayBox, C.Line, 1)
+delayBox.FocusLost:Connect(function()
+local n = tonumber(delayBox.Text)
+if n and n >= 0 then
+CHAT_DELAY = n
+delayBox.Text = tostring(n)
+else
+delayBox.Text = tostring(CHAT_DELAY)
+end
+end)
+
+local blurRow = mk("Frame", { Size = UDim2.new(1,0,0,23), BackgroundColor3 = C.Card,
+BorderSizePixel = 0, Parent = p6 })
+corner(blurRow, 7); stroke(blurRow, C.Line, 1)
+mk("TextLabel", { Size = UDim2.new(1,-90,1,0), Position = UDim2.new(0,8,0,0),
+BackgroundTransparency = 1, Text = "弹窗模糊强度", TextColor3 = C.BtnText, TextSize = 9,
+Font = Enum.Font.GothamMedium, TextXAlignment = Enum.TextXAlignment.Left, Parent = blurRow })
+local blurBox = mk("TextBox", { Size = UDim2.new(0,52,0,17), Position = UDim2.new(1,-60,0.5,-8),
+BackgroundColor3 = C.Panel, Text = tostring(BLUR_SIZE), TextColor3 = C.Accent2, TextSize = 9,
+Font = Enum.Font.Code, ClearTextOnFocus = false, Parent = blurRow })
+corner(blurBox, 6); stroke(blurBox, C.Line, 1)
+blurBox.FocusLost:Connect(function()
+local n = tonumber(blurBox.Text)
+if n and n >= 0 and n <= 56 then
+BLUR_SIZE = n
+blurBox.Text = tostring(n)
+else
+blurBox.Text = tostring(BLUR_SIZE)
+end
+end)
+
+local floatShown = true
+makeButton(p6, "隐藏 / 显示悬浮按钮", function()
+floatShown = not floatShown
+Float.Visible = floatShown
+end)
+
+makeButton(p6, "关闭所有弹窗", function()
+for _, obj in ipairs(ModalGui:GetChildren()) do
+if (obj:IsA("Frame") or obj:IsA("TextButton")) and obj.Name ~= "ModalOverlay" then
+obj:Destroy()
+end
+end
+setModal(false)
+end)
+
+makeButton(p6, "重载 UI", function()
+confirmDialog("重载 UI", "将销毁并重新加载整个界面，确定吗？", function()
+if UiBlur then UiBlur:Destroy() end
+SG:Destroy(); ModalGui:Destroy(); FloatGui:Destroy()
+end)
+end)
+
+sectionLabel(p6, "About")
+makeLabel(p6, "CyberUI · Delta 手机执行器")
+makeLabel(p6, "// 背景图已移除 · 纯色主题")
+
+switchTab("脚本")
+
+local SIN_DRAGON_DB = {
+Rig = {
+{ Name = "黑白", Ids = "13058406993 87291559615126 128893482026011 88886554182275 120111604252410 14255528083" },
+{ Name = "菜鸟", Ids = "13058395763 108186273151388 72292903231768 139904067056008 95290698984301 84451219120140" },
+},
+Head = {
+{ Name = "鬼图1",   Ids = "85901474083461" },
+{ Name = "甲亢哥",  Ids = "18910144265" },
+{ Name = "男人脸",  Ids = "14864581977" },
+{ Name = "鬼图2",   Ids = "136581256919645" },
+{ Name = "黄色笑脸", Ids = "14125168816" },
+{ Name = "红色笑脸", Ids = "14290954023" },
+},
+Arm = {
+{ Name = "笑脸",    Ids = "14500805111 14500822536" },
+{ Name = "骷髅手",  Ids = "11288242674 11288255631" },
+{ Name = "红蓝龙爪", Ids = "10239227497 10239239620" },
+},
+Breath = {
+{ Name = "白色", Ids = "16755121565" },
+{ Name = "紫色", Ids = "16755111087" },
+{ Name = "绿色", Ids = "16755106840" },
+{ Name = "红色", Ids = "16755118407" },
+{ Name = "蓝色", Ids = "16755106041" },
+},
+}
+local SIN_DRAGON_URL = "https://raw.githubusercontent.com/GenesisFE/Genesis/main/Obfuscations/Sin%20Dragon"
+
+_G.__OpenSinDragPanel = function()
+local Accent, Accent2, Accent3 = C.Accent, C.Accent2, C.Accent3
+local Card, Panel, Line, Dim, Text = C.Card, C.Panel, C.Line, C.Dim, C.Text
+local sel = { Rig = {}, Head = {}, Arm = {}, Breath = {} }
+local order = { "Rig", "Head", "Arm", "Breath" }
+local titleOf = { Rig = "Rig · 骨骼", Head = "头", Arm = "手臂", Breath = "吐息效果" }
+local exclusive = { Rig = true, Head = true, Arm = false, Breath = true }
+
+local function buildGh()
+local t = {}
+for _, cat in ipairs(order) do
+for _, item in ipairs(SIN_DRAGON_DB[cat]) do
+if sel[cat][item.Name] then t[#t + 1] = item.Ids end
+end
+end
+return table.concat(t, " ")
+end
+
+setModal(true)
+local W2, H2 = 240, 336
+local win = mk("Frame", {
+Name = "SinDragPicker",
+Size = UDim2.new(0, W2, 0, H2), AnchorPoint = Vector2.new(0.499, 0.497),
+Position = UDim2.new(0.502, 0, 0.503, 0), BackgroundColor3 = Panel,
+BorderSizePixel = 0, ZIndex = 4320, Parent = ModalGui,
+})
+corner(win, 12)
+local ws = stroke(win, Accent, 1.486, 0.093)
+greenGradientStroke(ws, 73)
+
+mk("TextLabel", { Size = UDim2.new(1, -50, 0, 17), Position = UDim2.new(0, 8, 0, 7),
+BackgroundTransparency = 1, Text = "Sin Dragon · 自选面板", TextColor3 = Text,
+TextSize = 9, Font = Enum.Font.GothamBlack, TextXAlignment = Enum.TextXAlignment.Left,
+ZIndex = 4350, Parent = win })
+mk("TextLabel", { Size = UDim2.new(1, -16, 0, 9), Position = UDim2.new(0, 8, 0, 22),
+BackgroundTransparency = 1, Text = "// 勾选逐步增加 · 连组ID整组追加", TextColor3 = Accent,
+TextSize = 6, Font = Enum.Font.Code, TextXAlignment = Enum.TextXAlignment.Left,
+ZIndex = 4400, Parent = win })
+
+local cls = mk("TextButton", { Size = UDim2.new(0, 16, 0, 16), Position = UDim2.new(1, -22, 0, 6),
+BackgroundColor3 = C.Danger, Text = "×", TextColor3 = Color3.new(1, 1, 1), TextSize = 10,
+Font = Enum.Font.GothamBold, BorderSizePixel = 0, AutoButtonColor = false,
+ZIndex = 4450, Parent = win })
+corner(cls, 6); stroke(cls, C.Danger, 1, 0.362)
+cls.MouseEnter:Connect(function() TweenService:Create(cls, TweenInfo.new(0.034), {BackgroundColor3 = Color3.fromRGB(238,94,108)}):Play() end)
+cls.MouseLeave:Connect(function() TweenService:Create(cls, TweenInfo.new(0.055), {BackgroundColor3 = C.Danger}):Play() end)
+addPressEffect(cls, UDim2.new(0,16,0,16), UDim2.new(0,14,0,14))
+cls.MouseButton1Click:Connect(function()
+local v = ModalGui:FindFirstChild("SinDragGhView")
+if v then v:Destroy() end
+win:Destroy(); setModal(false)
+end)
+
+local prevBox = mk("Frame", { Size = UDim2.new(1, -16, 0, 42), Position = UDim2.new(0, 8, 0, 33),
+BackgroundColor3 = Card, BorderSizePixel = 0, ZIndex = 4560, Parent = win })
+corner(prevBox, 7); stroke(prevBox, Accent, 1, 0.406)
+mk("TextLabel", { Size = UDim2.new(1, -12, 0, 9), Position = UDim2.new(0, 6, 0, 3),
+BackgroundTransparency = 1, Text = "当前 -gh 预览", TextColor3 = Accent, TextSize = 6,
+Font = Enum.Font.Code, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 4600, Parent = prevBox })
+local prevText = mk("TextLabel", { Size = UDim2.new(1, -12, 1, -13), Position = UDim2.new(0, 6, 0, 12),
+BackgroundTransparency = 1, Text = "-gh", TextColor3 = Text, TextSize = 6,
+Font = Enum.Font.Code, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left,
+TextYAlignment = Enum.TextYAlignment.Top, ZIndex = 4650, Parent = prevBox })
+
+local marks = {}
+local function refresh()
+prevText.Text = "-gh " .. buildGh()
+for key, m in pairs(marks) do
+m.Visible = sel[key.cat][key.name] == true
+end
+end
+
+local body = mk("ScrollingFrame", { Size = UDim2.new(1, -16, 1, -158), Position = UDim2.new(0, 8, 0, 89),
+BackgroundTransparency = 1, ScrollBarThickness = 3, ScrollBarImageColor3 = Accent,
+CanvasSize = UDim2.new(0,0,0,0), AutomaticCanvasSize = Enum.AutomaticSize.Y,
+ZIndex = 4680, Parent = win })
+mk("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder, Parent = body })
+pad(body, 2, 5, 2, 3)
+
+for _, cat in ipairs(order) do
+local block = mk("Frame", { Size = UDim2.new(1, -4, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
+BackgroundTransparency = 1, Parent = body })
+mk("UIListLayout", { Padding = UDim.new(0, 3), SortOrder = Enum.SortOrder.LayoutOrder, Parent = block })
+sectionLabel(block, titleOf[cat])
+
+for _, item in ipairs(SIN_DRAGON_DB[cat]) do
+local row = mk("TextButton", { Size = UDim2.new(1, 0, 0, 18), BackgroundColor3 = Card,
+Text = "", AutoButtonColor = false, BorderSizePixel = 0, ZIndex = 4750, Parent = block })
+corner(row, 6); stroke(row, Line, 1)
+local box = mk("Frame", { Size = UDim2.new(0, 10, 0, 10), Position = UDim2.new(0, 6, 0.498, -5),
+BackgroundColor3 = Accent3, BorderSizePixel = 0, ZIndex = 4810, Parent = row })
+corner(box, 3)
+local mark = mk("TextLabel", { Size = UDim2.new(1, 0, 1, 0), BackgroundTransparency = 1,
+Text = "✓", TextColor3 = Color3.new(1,1,1), TextSize = 7, Font = Enum.Font.GothamBold,
+Visible = false, ZIndex = 4850, Parent = box })
+mk("TextLabel", { Size = UDim2.new(1, -54, 0, 11), Position = UDim2.new(0, 20, 0.501, -5),
+BackgroundTransparency = 1, Text = item.Name, TextColor3 = Text, TextSize = 8,
+Font = Enum.Font.GothamMedium, TextXAlignment = Enum.TextXAlignment.Left,
+ZIndex = 4880, Parent = row })
+local cnt = select(2, item.Ids:gsub("%S+", ""))
+mk("TextLabel", { Size = UDim2.new(0, 30, 0, 9), Position = UDim2.new(1, -34, 0.507, -4),
+BackgroundTransparency = 1, Text = cnt .. "个ID", TextColor3 = Dim, TextSize = 5,
+Font = Enum.Font.Code, TextXAlignment = Enum.TextXAlignment.Right,
+ZIndex = 4910, Parent = row })
+marks[{cat = cat, name = item.Name}] = mark
+row.MouseButton1Click:Connect(function()
+if exclusive[cat] then
+for _, it in ipairs(SIN_DRAGON_DB[cat]) do sel[cat][it.Name] = nil end
+sel[cat][item.Name] = true
+else
+sel[cat][item.Name] = not sel[cat][item.Name]
+end
+refresh()
+end)
+row.MouseEnter:Connect(function() TweenService:Create(row, TweenInfo.new(0.029), {BackgroundColor3 = Color3.fromRGB(27,47,35)}):Play() end)
+row.MouseLeave:Connect(function() TweenService:Create(row, TweenInfo.new(0.034), {BackgroundColor3 = Card}):Play() end)
+end
+end
+
+refresh()
+
+local bar1 = mk("TextButton", { Size = UDim2.new(0.464, 0, 0, 22), Position = UDim2.new(0, 8, 1, -30),
+BackgroundColor3 = Card, Text = "查看完整 -gh", TextColor3 = Accent, TextSize = 8,
+Font = Enum.Font.GothamSemibold, BorderSizePixel = 0, AutoButtonColor = false, ZIndex = 5110, Parent = win })
+corner(bar1, 6); stroke(bar1, Accent, 1, 0.383)
+bar1.MouseButton1Click:Connect(function()
+local old = ModalGui:FindFirstChild("SinDragGhView")
+if old then old:Destroy() end
+local v = mk("Frame", { Name = "SinDragGhView", Size = UDim2.new(0, 218, 0, 162),
+AnchorPoint = Vector2.new(0.497, 0.495), Position = UDim2.new(0.506, 0, 0.509, 0),
+BackgroundColor3 = Panel, BorderSizePixel = 0, ZIndex = 5180, Parent = ModalGui })
+corner(v, 10); stroke(v, Accent, 1.429, 0.155)
+mk("TextLabel", { Size = UDim2.new(1, -44, 0, 14), Position = UDim2.new(0, 7, 0, 5),
+BackgroundTransparency = 1, Text = "完整 -gh 命令", TextColor3 = Text, TextSize = 8,
+Font = Enum.Font.GothamBlack, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 5250, Parent = v })
+local vc = mk("TextButton", { Size = UDim2.new(0, 14, 0, 14), Position = UDim2.new(1, -19, 0, 5),
+BackgroundColor3 = C.Danger, Text = "×", TextColor3 = Color3.new(1,1,1), TextSize = 9,
+Font = Enum.Font.GothamBold, BorderSizePixel = 0, AutoButtonColor = false, ZIndex = 5280, Parent = v })
+corner(vc, 5); stroke(vc, C.Danger, 1, 0.358)
+vc.MouseButton1Click:Connect(function() v:Destroy() end)
+local ta = mk("TextBox", { Size = UDim2.new(1, -14, 1, -50), Position = UDim2.new(0, 7, 0, 22),
+BackgroundColor3 = Card, Text = "-gh " .. buildGh(), TextColor3 = Accent2, TextSize = 7,
+Font = Enum.Font.Code, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left,
+TextYAlignment = Enum.TextYAlignment.Top, ClearTextOnFocus = false, ZIndex = 5340, Parent = v })
+corner(ta, 6); stroke(ta, Line, 1)
+local cp = mk("TextButton", { Size = UDim2.new(0.455, 0, 0, 20), Position = UDim2.new(0, 7, 1, -28),
+BackgroundColor3 = Accent, Text = "复制", TextColor3 = Color3.new(1,1,1), TextSize = 8,
+Font = Enum.Font.GothamBold, BorderSizePixel = 0, AutoButtonColor = false, ZIndex = 5380, Parent = v })
+corner(cp, 6); stroke(cp, Accent2, 1, 0.401)
+cp.MouseButton1Click:Connect(function()
+pcall(function() setclipboard("-gh " .. buildGh()) end)
+cp.Text = "已复制"
+task.delay(1.25, function() if cp.Parent then cp.Text = "复制" end end)
+end)
+local okb = mk("TextButton", { Size = UDim2.new(0.545, 0, 0, 20), Position = UDim2.new(0.483, 0, 1, -28),
+BackgroundColor3 = Accent3, Text = "关闭", TextColor3 = Color3.new(1,1,1), TextSize = 8,
+Font = Enum.Font.GothamBold, BorderSizePixel = 0, AutoButtonColor = false, ZIndex = 5440, Parent = v })
+corner(okb, 6); stroke(okb, Accent3, 1, 0.355)
+okb.MouseButton1Click:Connect(function() v:Destroy() end)
+end)
+
+local bar2 = mk("TextButton", { Size = UDim2.new(0.520, 0, 0, 22), Position = UDim2.new(0.476, 0, 1, -30),
+BackgroundColor3 = Accent, Text = "执行 →", TextColor3 = Color3.new(1,1,1), TextSize = 8,
+Font = Enum.Font.GothamBold, BorderSizePixel = 0, AutoButtonColor = false, ZIndex = 5500, Parent = win })
+corner(bar2, 6); stroke(bar2, Accent2, 1, 0.377)
+bar2.MouseButton1Click:Connect(function()
+local gh = buildGh()
+local v = ModalGui:FindFirstChild("SinDragGhView")
+if v then v:Destroy() end
+win:Destroy(); setModal(false)
+task.spawn(function()
+if gh ~= "" then sendChat("-gh " .. gh); task.wait(3) end
+sendChat("-pd"); task.wait(3)
+sendChat("-net"); task.wait(3)
+if SIN_DRAGON_URL ~= "" then pcall(function() loadstring(game:HttpGet(SIN_DRAGON_URL, true))() end) end
+end)
+end)
+end
+
+local function toggleUI()
+uiOpen = not uiOpen
+setIcon(uiOpen)
+if uiOpen then
+Main.Visible = true
+TweenService:Create(Main, TweenInfo.new(0.165), {Size=UDim2.new(0,W,0,H)}):Play()
+TweenService:Create(Float, TweenInfo.new(0.159), {BackgroundColor3=C.Panel, BackgroundTransparency=0.089}):Play()
+else
+setModal(false)
+TweenService:Create(Main, TweenInfo.new(0.161), {Size=UDim2.new(0,W,0,0)}):Play()
+task.wait(0.169)
+Main.Visible = false
+TweenService:Create(Float, TweenInfo.new(0.181), {BackgroundColor3=C.Card, BackgroundTransparency=0}):Play()
+end
+end
+
+Float.MouseButton1Click:Connect(function()
+toggleUI()
+end)
